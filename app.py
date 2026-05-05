@@ -44,7 +44,7 @@ h1, h2, h3, p, div, span {
 .big-title {
     font-size: 32px;
     font-weight: 900;
-    color: #2f2a3d;
+    color: #4a3f63;
 }
 
 .subtitle {
@@ -65,7 +65,7 @@ h1, h2, h3, p, div, span {
 }
 
 .card-title {
-    font-size: 18px;
+    font-size: 20px;
     font-weight: 900;
     margin-bottom: 14px;
     color: #7c5c2e;
@@ -131,6 +131,43 @@ h1, h2, h3, p, div, span {
     border-radius: 24px;
     color: #2f2a3d;
 }
+
+div[data-testid="metric-container"] label {
+    font-size: 1rem !important;
+}
+
+div[data-testid="metric-container"] [data-testid="stMetricValue"] {
+    font-size: 1.55rem !important;
+}
+
+div[data-testid="stTextInput"] input {
+    background: #fff8ef !important;
+    border: none !important;
+    color: #3a304a !important;
+    box-shadow: none !important;
+    font-size: 1.35rem !important;
+    outline: none !important;
+}
+
+div[data-testid="stTextInput"] label {
+    color: #5a4a72 !important;
+    font-weight: 700 !important;
+    font-size: 1.3rem !important;
+}
+
+div.stButton > button {
+    background: #e8dbff !important;
+    color: #3d2f58 !important;
+    border: 1px solid #d6c4f5 !important;
+    font-size: 1.45rem !important;
+    font-weight: 700 !important;
+}
+
+div.stButton > button:hover {
+    background: #decdfc !important;
+    color: #33264d !important;
+    border: 1px solid #cab2ef !important;
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -189,33 +226,10 @@ def load_data():
 # LOAD DATA
 # =========================
 
-st.markdown("""
-<div class="header-card">
-    <div class="big-title">HR-рекомендация проектной команды</div>
-    <div class="subtitle">
-        Автоматический портрет сотрудника на основе задач Jira, компетенций и модели рекомендаций
-    </div>
-</div>
-""", unsafe_allow_html=True)
-
 with st.spinner("Загружаем данные и модель..."):
     emp_skill = load_data()
     classifier = load_classifier()
 
-
-# =========================
-# SIDEBAR
-# =========================
-
-st.sidebar.header("Настройки")
-
-employee_idx = st.sidebar.number_input(
-    "Индекс сотрудника",
-    min_value=0,
-    max_value=len(emp_skill) - 1,
-    value=0,
-    step=1
-)
 
 top_n = st.sidebar.slider(
     "Количество рекомендаций",
@@ -224,17 +238,40 @@ top_n = st.sidebar.slider(
     value=3
 )
 
-generate_btn = st.sidebar.button(
-    "Сгенерировать портрет",
-    type="primary"
-)
-
-employee_row = emp_skill.iloc[employee_idx]
-
-
 # =========================
 # BASE PROFILE
 # =========================
+
+header_left, header_right = st.columns([5, 2], vertical_alignment="center")
+
+with header_left:
+    st.markdown("""
+    <div class="header-card">
+        <div class="big-title">HR-рекомендация проектной команды</div>
+        <div class="subtitle">
+            Автоматический портрет сотрудника на основе задач Jira, компетенций и модели рекомендаций
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+with header_right:
+    employee_idx_input = st.text_input(
+        "Индекс сотрудника",
+        value="0"
+    )
+    try:
+        employee_idx = int(employee_idx_input)
+    except Exception:
+        employee_idx = 0
+    employee_idx = max(0, min(employee_idx, len(emp_skill) - 1))
+
+    generate_btn = st.button(
+        "Сгенерировать портрет",
+        type="primary",
+        use_container_width=True
+    )
+
+employee_row = emp_skill.iloc[employee_idx]
 
 st.markdown(f"""
 <div class="header-card">
@@ -278,7 +315,7 @@ if generate_btn:
 
     st.markdown(f"""
     <div class="summary-card">
-        <div class="card-title">Краткое описание сотрудника</div>
+        <div class="card-title" style="font-size:22px;">Краткое описание сотрудника</div>
         {report.get("employee_summary", "Описание не сгенерировано")}
     </div>
     """, unsafe_allow_html=True)
@@ -362,4 +399,4 @@ if generate_btn:
         """, unsafe_allow_html=True)
 
 else:
-    st.info("Выбери сотрудника слева и нажми «Сгенерировать портрет».")
+    st.info("Выбери индекс сотрудника сверху справа и нажми «Сгенерировать портрет».")
